@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 3 Tutorial - Introduction to Storage</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            width: 100%;
+        }
+        .slide-wrapper {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .slide {
+            display: none;
+            padding: 40px 60px;
+            height: calc(100vh - 140px);
+            overflow-y: auto;
+        }
+        .slide.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        h1 {
+            color: #2d3748;
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        h2 {
+            color: #4a5568;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+        h3 {
+            color: #2d3748;
+            font-size: 1.1rem;
+            margin: 15px 0 10px 0;
+        }
+        .content {
+            color: #4a5568;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+        .step-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 16px;
+            margin: 8px 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .step-box h4 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+        .step-box p {
+            font-size: 0.85rem;
+            opacity: 0.95;
+        }
+        .info-box {
+            background: #f7fafc;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 5px;
+        }
+        .info-box strong {
+            color: #2d3748;
+            display: block;
+            margin-bottom: 6px;
+        }
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 12px 0;
+        }
+        .comparison-box {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+        }
+        .comparison-box h4 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        .comparison-box ul {
+            list-style: none;
+            padding: 0;
+        }
+        .comparison-box li {
+            padding: 5px 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.85rem;
+        }
+        .comparison-box li:last-child {
+            border-bottom: none;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            background: white;
+            font-size: 0.9rem;
+        }
+        th {
+            background: #667eea;
+            color: white;
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+        }
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        tr:hover {
+            background: #f7fafc;
+        }
+        .highlight {
+            background: #fef5e7;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #f39c12;
+            font-size: 0.9rem;
+        }
+        .navigation {
+            background: #2d3748;
+            padding: 20px 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        button:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .slide-counter {
+            color: white;
+            font-size: 1rem;
+        }
+        .dots {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4a5568;
+            transition: all 0.3s;
+        }
+        .dot.active {
+            background: #667eea;
+            transform: scale(1.3);
+        }
+        .title-slide {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+        .title-slide h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+        ul {
+            margin-left: 20px;
+        }
+        li {
+            margin: 6px 0;
+            font-size: 0.9rem;
+        }
+        /* MCQ Styles */
+        .mcq-container {
+            margin-top: 20px;
+        }
+        .mcq-question {
+            background: #f7fafc;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        .mcq-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .mcq-option {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .mcq-option:hover {
+            border-color: #667eea;
+            background: #f7fafc;
+            transform: translateX(5px);
+        }
+        .mcq-option.selected {
+            border-color: #667eea;
+            background: #eef2ff;
+        }
+        .mcq-option.correct {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+        .mcq-option.incorrect {
+            border-color: #ef4444;
+            background: #fee2e2;
+        }
+        .mcq-option-label {
+            font-weight: 600;
+            color: #667eea;
+            min-width: 30px;
+        }
+        .mcq-feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+        .mcq-feedback.show {
+            display: block;
+        }
+        .mcq-feedback.correct {
+            background: #d1fae5;
+            border-left: 4px solid #10b981;
+            color: #065f46;
+        }
+        .mcq-feedback.incorrect {
+            background: #fee2e2;
+            border-left: 4px solid #ef4444;
+            color: #991b1b;
+        }
+        .mcq-submit {
+            margin-top: 20px;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .mcq-submit:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        .mcq-submit:disabled {
+            background: #cbd5e0;
+            cursor: not-allowed;
+            transform: none;
+        }
+        /* Responsive adjustments */
+        @media (max-height: 800px) {
+            .slide {
+                padding: 30px 50px;
+            }
+            h1 {
+                font-size: 1.8rem;
+                margin-bottom: 8px;
+            }
+            h2 {
+                font-size: 1.1rem;
+                margin-bottom: 15px;
+            }
+            .step-box {
+                padding: 10px 14px;
+                margin: 6px 0;
+            }
+            .step-box h4 {
+                font-size: 0.95rem;
+            }
+            .step-box p {
+                font-size: 0.8rem;
+            }
+            .info-box {
+                padding: 12px;
+                margin: 10px 0;
+            }
+            .content {
+                font-size: 0.9rem;
+                line-height: 1.5;
+            }
+        }
+        @media (max-height: 700px) {
+            .slide {
+                padding: 20px 40px;
+            }
+            h1 {
+                font-size: 1.6rem;
+                margin-bottom: 6px;
+            }
+            h2 {
+                font-size: 1rem;
+                margin-bottom: 12px;
+            }
+            .step-box {
+                padding: 8px 12px;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="slide-wrapper">
+            <!-- Slide 1: Title -->
+            <div class="slide active">
+                <div class="title-slide">
+                    <div class="icon">💾</div>
+                    <h1>CT4005NT</h1>
+                    <h2>Computer Hardware and Software Architectures</h2>
+                    <h2>Week 3 Tutorial - Introduction to Storage</h2>
+                    <p style="margin-top: 30px; color: #718096; font-size: 1.1rem;">Review & Practice Questions</p>
+                </div>
+            </div>
+
+            <!-- Slide 2: Boot Process Part 1 -->
+            <div class="slide">
+                <h1>Question 1: Boot Process</h1>
+                <h2>Step-by-Step Explanation (Part 1)</h2>
+                <div class="content">
+                    <div class="step-box">
+                        <h4>Step 1: Power On</h4>
+                        <p>User presses the power button. The Power Supply Unit (PSU) supplies electrical power to the motherboard and all connected components.</p>
+                    </div>
+                    <div class="step-box">
+                        <h4>Step 2: POST (Power-On Self Test)</h4>
+                        <p>BIOS/UEFI firmware runs diagnostic checks on essential hardware components including CPU, RAM, keyboard, and storage devices to ensure they're functioning properly.</p>
+                    </div>
+                    <div class="step-box">
+                        <h4>Step 3: BIOS/UEFI Initialization</h4>
+                        <p>System firmware loads from the ROM chip on the motherboard. This firmware contains the basic instructions needed to start the computer.</p>
+                    </div>
+                    <div class="step-box">
+                        <h4>Step 4: Boot Device Selection</h4>
+                        <p>BIOS identifies the bootable device (HDD, SSD, USB, or network) based on the boot order configured in BIOS settings.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 3: Boot Process Part 2 -->
+            <div class="slide">
+                <h1>Question 1: Boot Process</h1>
+                <h2>Step-by-Step Explanation (Part 2)</h2>
+                <div class="content">
+                    <div class="step-box">
+                        <h4>Step 5: Bootloader Execution</h4>
+                        <p>The Master Boot Record (MBR) or GPT partition table is read from the boot device. The bootloader program (like GRUB or Windows Boot Manager) starts executing.</p>
+                    </div>
+                    <div class="step-box">
+                        <h4>Step 6: OS Kernel Loading</h4>
+                        <p>The bootloader loads the operating system kernel from storage into RAM memory, preparing it for execution.</p>
+                    </div>
+                    <div class="step-box">
+                        <h4>Step 7: OS Initialization</h4>
+                        <p>The kernel initializes system services, loads device drivers, and starts essential system processes and background services.</p>
+                    </div>
+                    <div class="step-box">
+                        <h4>Step 8: User Interface</h4>
+                        <p>The login screen or desktop environment appears. The system is now ready for user interaction and application execution.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 4: RAM -->
+            <div class="slide">
+                <h1>Question 2a: RAM</h1>
+                <h2>Random Access Memory</h2>
+                <div class="content">
+                    <div class="info-box">
+                        <strong>Definition:</strong>
+                        <p>RAM is temporary, volatile storage used for data and programs currently being accessed by the CPU. It provides fast read and write access.</p>
+                    </div>
+                    <h3>Key Characteristics:</h3>
+                    <ul>
+                        <li><strong>Volatile Memory:</strong> Data is lost when power is turned off</li>
+                        <li><strong>Fast Access:</strong> Direct and rapid CPU access for active processes</li>
+                        <li><strong>Read & Write:</strong> Can both read from and write to memory locations</li>
+                        <li><strong>Performance Impact:</strong> More RAM generally means better system performance</li>
+                        <li><strong>Temporary Storage:</strong> Holds running programs and active data</li>
+                    </ul>
+                    <div class="highlight">
+                        <strong>Types of RAM:</strong> SRAM, DRAM, SDRAM, DDR, DDR2, DDR3, DDR4, DDR5
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 5: ROM -->
+            <div class="slide">
+                <h1>Question 2b: ROM</h1>
+                <h2>Read Only Memory</h2>
+                <div class="content">
+                    <div class="info-box">
+                        <strong>Definition:</strong>
+                        <p>ROM is non-volatile memory that contains permanent instructions and data that can be directly accessed by the CPU. It retains information even when power is off.</p>
+                    </div>
+                    <h3>Key Characteristics:</h3>
+                    <ul>
+                        <li><strong>Non-Volatile:</strong> Retains data without power supply</li>
+                        <li><strong>Located on Motherboard:</strong> ROM chips are built into the motherboard</li>
+                        <li><strong>Boot Instructions:</strong> Contains BIOS/UEFI firmware for system startup</li>
+                        <li><strong>Read-Only:</strong> Data cannot be easily modified or erased</li>
+                        <li><strong>Permanent Storage:</strong> Stores critical system firmware</li>
+                    </ul>
+                    <div class="highlight">
+                        <strong>Types of ROM:</strong> MROM, PROM, EPROM, EEPROM, Flash Memory
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 6: MROM -->
+            <div class="slide">
+                <h1>Question 2c: MROM</h1>
+                <h2>Masked Read Only Memory</h2>
+                <div class="content">
+                    <div class="info-box">
+                        <strong>Definition:</strong>
+                        <p>MROM is the original form of ROM where data is physically written during the manufacturing process.</p>
+                    </div>
+                    <h3>Characteristics:</h3>
+                    <ul>
+                        <li><strong>Programming:</strong> Data is hardcoded during chip fabrication using photolithographic masks</li>
+                        <li><strong>Modification:</strong> Cannot be programmed or modified after manufacturing</li>
+                        <li><strong>Cost:</strong> Economical only for large-scale mass production</li>
+                        <li><strong>Use Case:</strong> Mass production where content never needs updating</li>
+                        <li><strong>Examples:</strong> Early gaming cartridges, embedded systems, calculators</li>
+                    </ul>
+                    <div class="highlight">
+                        ⚠️ <strong>Important:</strong> Permanently programmed - No changes possible after manufacturing
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 7: PROM -->
+            <div class="slide">
+                <h1>Question 2d: PROM</h1>
+                <h2>Programmable Read Only Memory</h2>
+                <div class="content">
+                    <div class="info-box">
+                        <strong>Definition:</strong>
+                        <p>PROM is a type of ROM that can be programmed once after manufacturing by the user or manufacturer.</p>
+                    </div>
+                    <h3>Characteristics:</h3>
+                    <ul>
+                        <li><strong>Programming:</strong> Uses a special PROM programmer device to "blow" internal fuses</li>
+                        <li><strong>Process:</strong> High electrical current permanently burns connections in the chip</li>
+                        <li><strong>Modification:</strong> Once programmed, cannot be erased or reprogrammed</li>
+                        <li><strong>Advantage:</strong> Allows custom programming for small production runs</li>
+                        <li><strong>Flexibility:</strong> More flexible than MROM but still one-time programmable</li>
+                    </ul>
+                    <div class="highlight">
+                        ⚡ <strong>Key Point:</strong> One-Time Programmable (OTP) - Cannot be reused
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 8: EPROM -->
+            <div class="slide">
+                <h1>Question 2e: EPROM</h1>
+                <h2>Erasable Programmable Read Only Memory</h2>
+                <div class="content">
+                    <div class="info-box">
+                        <strong>Definition:</strong>
+                        <p>EPROM is a type of ROM that can be erased and reprogrammed multiple times using ultraviolet light.</p>
+                    </div>
+                    <h3>Characteristics:</h3>
+                    <ul>
+                        <li><strong>Erasing Method:</strong> Exposed to ultraviolet (UV) light through a quartz window on the chip</li>
+                        <li><strong>Erase Time:</strong> Typically 10-20 minutes under UV light exposure</li>
+                        <li><strong>Programming:</strong> Uses an EPROM programmer after the chip has been erased</li>
+                        <li><strong>Reusability:</strong> Can be erased and reprogrammed hundreds of times</li>
+                        <li><strong>Advantage:</strong> Reusable for development, testing, and prototyping</li>
+                        <li><strong>Identification:</strong> Has a transparent quartz window on top of the chip</li>
+                    </ul>
+                    <div class="highlight">
+                        ⚡ <strong>Key Point:</strong> UV Light Erasable - Fully Reprogrammable but requires special equipment
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 9: EEPROM -->
+            <div class="slide">
+                <h1>Question 2f: EEPROM</h1>
+                <h2>Electrically Erasable Programmable Read Only Memory</h2>
+                <div class="content">
+                    <div class="info-box">
+                        <strong>Definition:</strong>
+                        <p>EEPROM is a type of ROM that can be erased and reprogrammed electrically without removing it from the circuit.</p>
+                    </div>
+                    <h3>Characteristics:</h3>
+                    <ul>
+                        <li><strong>Erasing Method:</strong> Uses electrical voltage - no UV light or special equipment needed</li>
+                        <li><strong>Erase Time:</strong> Much faster than EPROM (milliseconds instead of minutes)</li>
+                        <li><strong>Programming:</strong> Can erase and reprogram individual bytes without affecting others</li>
+                        <li><strong>In-Circuit Programming:</strong> Can be programmed while installed in the system</li>
+                        <li><strong>Modern Use:</strong> BIOS chips, embedded systems, small data storage</li>
+                        <li><strong>Durability:</strong> Can withstand approximately 100,000 to 1,000,000 erase/write cycles</li>
+                    </ul>
+                    <div class="highlight">
+                        ⚡ <strong>Key Point:</strong> Most Flexible ROM - Electrically erasable and in-circuit programmable
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 10: ROM Comparison -->
+            <div class="slide">
+                <h1>ROM Types Comparison</h1>
+                <h2>Quick Reference Table</h2>
+                <div class="content">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Programmable?</th>
+                                <th>Erasable?</th>
+                                <th>Erase Method</th>
+                                <th>Use Case</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>MROM</strong></td>
+                                <td>At factory only</td>
+                                <td style="color: #e74c3c;">No</td>
+                                <td>-</td>
+                                <td>Mass production</td>
+                            </tr>
+                            <tr>
+                                <td><strong>PROM</strong></td>
+                                <td>Once after manufacturing</td>
+                                <td style="color: #e74c3c;">No</td>
+                                <td>-</td>
+                                <td>Small production runs</td>
+                            </tr>
+                            <tr>
+                                <td><strong>EPROM</strong></td>
+                                <td style="color: #27ae60;">Yes</td>
+                                <td style="color: #27ae60;">Yes</td>
+                                <td>UV Light (10-20 min)</td>
+                                <td>Development/Testing</td>
+                            </tr>
+                            <tr>
+                                <td><strong>EEPROM</strong></td>
+                                <td style="color: #27ae60;">Yes</td>
+                                <td style="color: #27ae60;">Yes</td>
+                                <td>Electrical (milliseconds)</td>
+                                <td>BIOS, Embedded systems</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="highlight">
+                        <strong>Evolution:</strong> MROM → PROM → EPROM → EEPROM → Flash Memory<br>
+                        Each generation added more flexibility and convenience for programming and erasing.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 11: SRAM vs DRAM -->
+            <div class="slide">
+                <h1>Question 3: SRAM vs DRAM</h1>
+                <h2>Static RAM vs Dynamic RAM</h2>
+                <div class="content">
+                    <div class="comparison">
+                        <div class="comparison-box">
+                            <h4>SRAM (Static RAM)</h4>
+                            <ul>
+                                <li><strong>Speed:</strong> Faster</li>
+                                <li><strong>Cost:</strong> More expensive</li>
+                                <li><strong>Power:</strong> Less power consumption</li>
+                                <li><strong>Refresh:</strong> No refresh needed</li>
+                                <li><strong>Structure:</strong> 6 transistors per bit</li>
+                                <li><strong>Density:</strong> Lower density</li>
+                                <li><strong>Size:</strong> Larger physical size</li>
+                                <li><strong>Use:</strong> Cache memory (L1, L2, L3)</li>
+                            </ul>
+                        </div>
+                        <div class="comparison-box">
+                            <h4>DRAM (Dynamic RAM)</h4>
+                            <ul>
+                                <li><strong>Speed:</strong> Slower</li>
+                                <li><strong>Cost:</strong> Less expensive</li>
+                                <li><strong>Power:</strong> More power consumption</li>
+                                <li><strong>Refresh:</strong> Needs constant refresh</li>
+                                <li><strong>Structure:</strong> 1 transistor + 1 capacitor</li>
+                                <li><strong>Density:</strong> Higher density</li>
+                                <li><strong>Size:</strong> Smaller physical size</li>
+                                <li><strong>Use:</strong> Main system RAM</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="highlight">
+                        <strong>Key Difference:</strong> SRAM retains data as long as power is on. DRAM loses data unless refreshed thousands of times per second due to capacitor discharge.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 12: Virtual Memory -->
+            <div class="slide">
+                <h1>Question 4: Virtual Memory</h1>
+                <h2>Extending Physical RAM</h2>
+                <div class="content">
+                    <div class="info-box">
+                        <strong>Definition:</strong>
+                        <p>Virtual memory is a memory management technique that uses hard disk or SSD space as an extension of RAM, allowing the system to run more programs than physical RAM alone would permit.</p>
+                    </div>
+                    <h3>How It Works:</h3>
+                    <p>The operating system creates a "paging file" or "swap space" on the storage drive. When RAM is full, the least-used data is temporarily moved to disk, freeing up RAM for active processes.</p>
+                    
+                    <h3>Advantages:</h3>
+                    <ul>
+                        <li>Allows running more programs than physical RAM capacity</li>
+                        <li>Provides memory isolation between processes for security</li>
+                        <li>Enables larger address spaces for applications</li>
+                        <li>Prevents system crashes due to out-of-memory errors</li>
+                    </ul>
+                    
+                    <h3>Disadvantages:</h3>
+                    <ul>
+                        <li>Much slower than physical RAM (disk access is 1000x slower)</li>
+                        <li>Excessive use causes "thrashing" - severe system slowdown</li>
+                        <li>Increases wear on SSDs due to frequent read/write operations</li>
+                        <li>Can cause performance degradation if overused</li>
+                    </ul>
+                    
+                    <div class="highlight">
+                        <strong>Implementation:</strong> Windows (pagefile.sys) | Linux (swap partition) | macOS (swap files)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 13: B Key and M Key -->
+            <div class="slide">
+                <h1>Question 5: B Key and M Key</h1>
+                <h2>M.2 SSD Connector Types</h2>
+                <div class="content">
+                    <div class="info-box">
+                        <strong>M.2 Interface Keying:</strong>
+                        <p>Physical notch configurations on M.2 SSDs that determine compatibility and connection type with the motherboard slot.</p>
+                    </div>
+                    
+                    <div class="comparison">
+                        <div class="comparison-box">
+                            <h4>B Key</h4>
+                            <ul>
+                                <li><strong>Notch Position:</strong> Left side (pins 12-19)</li>
+                                <li><strong>Interface:</strong> PCIe x2 or SATA</li>
+                                <li><strong>Speed:</strong> Up to 600 MB/s (SATA) or 2 GB/s (PCIe x2)</li>
+                                <li><strong>Common Sizes:</strong> 2242, 2260, 2280</li>
+                                <li><strong>Use:</strong> Older or budget SSDs</li>
+                            </ul>
+                        </div>
+                        <div class="comparison-box">
+                            <h4>M Key</h4>
+                            <ul>
+                                <li><strong>Notch Position:</strong> Right side (pins 59-66)</li>
+                                <li><strong>Interface:</strong> PCIe x4 (NVMe)</li>
+                                <li><strong>Speed:</strong> Up to 32 GB/s (PCIe 4.0 x4)</li>
+                                <li><strong>Common Sizes:</strong> 2280, 22110</li>
+                                <li><strong>Use:</strong> Modern high-performance SSDs</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="highlight">
+                        <strong>B+M Key:</strong> Has both notches - compatible with both B and M slots, typically SATA-based drives for maximum compatibility.
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>Performance Tip:</strong> M Key (NVMe) is significantly faster than B Key or SATA. Always prefer M Key for best performance.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 14: Summary -->
+            <div class="slide">
+                <h1>Key Takeaways</h1>
+                <h2>Week 3 Tutorial Summary</h2>
+                <div class="content">
+                    <div class="info-box">
+                        <strong>✓ Boot Process (8 Steps):</strong>
+                        <p>Power On → POST → BIOS/UEFI → Boot Device Selection → Bootloader → OS Kernel Loading → OS Initialization → User Interface</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>✓ Memory Types:</strong>
+                        <p><strong>RAM:</strong> Volatile, fast, temporary storage for active processes<br>
+                        <strong>ROM:</strong> Non-volatile, permanent storage for firmware and boot instructions</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>✓ ROM Evolution:</strong>
+                        <p>MROM (permanent) → PROM (one-time programmable) → EPROM (UV erasable) → EEPROM (electrically erasable) → Flash Memory</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>✓ SRAM vs DRAM:</strong>
+                        <p><strong>SRAM:</strong> Fast, expensive, no refresh, used in cache<br>
+                        <strong>DRAM:</strong> Slower, cheaper, needs refresh, used in main RAM</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>✓ Virtual Memory:</strong>
+                        <p>Uses disk space as RAM extension when physical RAM is full - slower but prevents crashes</p>
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>✓ M.2 Keys:</strong>
+                        <p><strong>B Key:</strong> SATA/PCIe x2 (slower)<br>
+                        <strong>M Key:</strong> NVMe PCIe x4 (fastest, up to 32 GB/s)</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Slide 15: MCQ Introduction -->
+            <div class="slide">
+                <div class="title-slide">
+                    <div class="icon">📝</div>
+                    <h1>Test Your Knowledge!</h1>
+                    <h2>10 Multiple Choice Questions</h2>
+                    <div style="margin-top: 30px;">
+                        <p style="color: #718096; font-size: 1.1rem; margin: 10px 0;">Let's review what you've learned</p>
+                    </div>
+                    <div style="margin-top: 40px; background: #f7fafc; padding: 30px; border-radius: 15px; max-width: 600px;">
+                        <p style="color: #2d3748; font-weight: 600; margin-bottom: 15px;">Instructions:</p>
+                        <p style="color: #4a5568; font-size: 0.95rem; line-height: 1.8;">
+                            • Select one answer for each question<br>
+                            • Click "Check Answer" to see if you're correct<br>
+                            • Review the feedback for each question
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MCQ 1 -->
+            <div class="slide">
+                <h1>Question 1 of 10</h1>
+                <h2>Boot Process</h2>
+                <div class="content">
+                    <div class="mcq-question">
+                        <strong>What is the second step in the boot process?</strong>
+                    </div>
+                    <div class="mcq-options" id="mcq1">
+                        <div class="mcq-option" onclick="selectOption(1, 0)">
+                            <span class="mcq-option-label">A)</span>
+                            <span>BIOS/UEFI Initialization</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(1, 1)">
+                            <span class="mcq-option-label">B)</span>
+                            <span>POST (Power-On Self Test)</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(1, 2)">
+                            <span class="mcq-option-label">C)</span>
+                            <span>Boot Device Selection</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(1, 3)">
+                            <span class="mcq-option-label">D)</span>
+                            <span>Bootloader Execution</span>
+                        </div>
+                    </div>
+                    <button class="mcq-submit" onclick="checkAnswer(1, 1)">Check Answer</button>
+                    <div class="mcq-feedback" id="feedback1"></div>
+                </div>
+            </div>
+
+            <!-- MCQ 2 -->
+            <div class="slide">
+                <h1>Question 2 of 10</h1>
+                <h2>Memory Types</h2>
+                <div class="content">
+                    <div class="mcq-question">
+                        <strong>Which characteristic describes RAM?</strong>
+                    </div>
+                    <div class="mcq-options" id="mcq2">
+                        <div class="mcq-option" onclick="selectOption(2, 0)">
+                            <span class="mcq-option-label">A)</span>
+                            <span>Non-volatile memory that retains data without power</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(2, 1)">
+                            <span class="mcq-option-label">B)</span>
+                            <span>Volatile memory that loses data when power is off</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(2, 2)">
+                            <span class="mcq-option-label">C)</span>
+                            <span>Read-only memory that cannot be modified</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(2, 3)">
+                            <span class="mcq-option-label">D)</span>
+                            <span>Permanent storage for BIOS firmware</span>
+                        </div>
+                    </div>
+                    <button class="mcq-submit" onclick="checkAnswer(2, 1)">Check Answer</button>
+                    <div class="mcq-feedback" id="feedback2"></div>
+                </div>
+            </div>
+
+            <!-- MCQ 3 -->
+            <div class="slide">
+                <h1>Question 3 of 10</h1>
+                <h2>ROM Types</h2>
+                <div class="content">
+                    <div class="mcq-question">
+                        <strong>Which ROM type can be erased using ultraviolet light?</strong>
+                    </div>
+                    <div class="mcq-options" id="mcq3">
+                        <div class="mcq-option" onclick="selectOption(3, 0)">
+                            <span class="mcq-option-label">A)</span>
+                            <span>PROM</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(3, 1)">
+                            <span class="mcq-option-label">B)</span>
+                            <span>MROM</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(3, 2)">
+                            <span class="mcq-option-label">C)</span>
+                            <span>EPROM</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(3, 3)">
+                            <span class="mcq-option-label">D)</span>
+                            <span>EEPROM</span>
+                        </div>
+                    </div>
+                    <button class="mcq-submit" onclick="checkAnswer(3, 2)">Check Answer</button>
+                    <div class="mcq-feedback" id="feedback3"></div>
+                </div>
+            </div>
+
+            <!-- MCQ 4 -->
+            <div class="slide">
+                <h1>Question 4 of 10</h1>
+                <h2>EEPROM</h2>
+                <div class="content">
+                    <div class="mcq-question">
+                        <strong>What is the main advantage of EEPROM over EPROM?</strong>
+                    </div>
+                    <div class="mcq-options" id="mcq4">
+                        <div class="mcq-option" onclick="selectOption(4, 0)">
+                            <span class="mcq-option-label">A)</span>
+                            <span>It is cheaper to manufacture</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(4, 1)">
+                            <span class="mcq-option-label">B)</span>
+                            <span>It can be erased electrically without UV light</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(4, 2)">
+                            <span class="mcq-option-label">C)</span>
+                            <span>It has larger storage capacity</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(4, 3)">
+                            <span class="mcq-option-label">D)</span>
+                            <span>It cannot be reprogrammed</span>
+                        </div>
+                    </div>
+                    <button class="mcq-submit" onclick="checkAnswer(4, 1)">Check Answer</button>
+                    <div class="mcq-feedback" id="feedback4"></div>
+                </div>
+            </div>
+
+            <!-- MCQ 5 -->
+            <div class="slide">
+                <h1>Question 5 of 10</h1>
+                <h2>SRAM vs DRAM</h2>
+                <div class="content">
+                    <div class="mcq-question">
+                        <strong>Which statement about SRAM is correct?</strong>
+                    </div>
+                    <div class="mcq-options" id="mcq5">
+                        <div class="mcq-option" onclick="selectOption(5, 0)">
+                            <span class="mcq-option-label">A)</span>
+                            <span>SRAM needs constant refresh to retain data</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(5, 1)">
+                            <span class="mcq-option-label">B)</span>
+                            <span>SRAM is slower but cheaper than DRAM</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(5, 2)">
+                            <span class="mcq-option-label">C)</span>
+                            <span>SRAM is faster and used in cache memory</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(5, 3)">
+                            <span class="mcq-option-label">D)</span>
+                            <span>SRAM uses 1 transistor and 1 capacitor per bit</span>
+                        </div>
+                    </div>
+                    <button class="mcq-submit" onclick="checkAnswer(5, 2)">Check Answer</button>
+                    <div class="mcq-feedback" id="feedback5"></div>
+                </div>
+            </div>
+
+            <!-- MCQ 6 -->
+            <div class="slide">
+                <h1>Question 6 of 10</h1>
+                <h2>DRAM Characteristics</h2>
+                <div class="content">
+                    <div class="mcq-question">
+                        <strong>How many transistors does DRAM use per bit?</strong>
+                    </div>
+                    <div class="mcq-options" id="mcq6">
+                        <div class="mcq-option" onclick="selectOption(6, 0)">
+                            <span class="mcq-option-label">A)</span>
+                            <span>6 transistors</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(6, 1)">
+                            <span class="mcq-option-label">B)</span>
+                            <span>4 transistors</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(6, 2)">
+                            <span class="mcq-option-label">C)</span>
+                            <span>1 transistor and 1 capacitor</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(6, 3)">
+                            <span class="mcq-option-label">D)</span>
+                            <span>2 transistors and 2 capacitors</span>
+                        </div>
+                    </div>
+                    <button class="mcq-submit" onclick="checkAnswer(6, 2)">Check Answer</button>
+                    <div class="mcq-feedback" id="feedback6"></div>
+                </div>
+            </div>
+
+            <!-- MCQ 7 -->
+            <div class="slide">
+                <h1>Question 7 of 10</h1>
+                <h2>Virtual Memory</h2>
+                <div class="content">
+                    <div class="mcq-question">
+                        <strong>What is virtual memory?</strong>
+                    </div>
+                    <div class="mcq-options" id="mcq7">
+                        <div class="mcq-option" onclick="selectOption(7, 0)">
+                            <span class="mcq-option-label">A)</span>
+                            <span>A type of RAM that is faster than regular RAM</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(7, 1)">
+                            <span class="mcq-option-label">B)</span>
+                            <span>Using disk space as an extension of RAM</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(7, 2)">
+                            <span class="mcq-option-label">C)</span>
+                            <span>A cloud-based storage system</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(7, 3)">
+                            <span class="mcq-option-label">D)</span>
+                            <span>A type of ROM used in modern computers</span>
+                        </div>
+                    </div>
+                    <button class="mcq-submit" onclick="checkAnswer(7, 1)">Check Answer</button>
+                    <div class="mcq-feedback" id="feedback7"></div>
+                </div>
+            </div>
+
+            <!-- MCQ 8 -->
+            <div class="slide">
+                <h1>Question 8 of 10</h1>
+                <h2>M.2 Keys</h2>
+                <div class="content">
+                    <div class="mcq-question">
+                        <strong>Which M.2 key type supports NVMe and offers the fastest speeds?</strong>
+                    </div>
+                    <div class="mcq-options" id="mcq8">
+                        <div class="mcq-option" onclick="selectOption(8, 0)">
+                            <span class="mcq-option-label">A)</span>
+                            <span>B Key</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(8, 1)">
+                            <span class="mcq-option-label">B)</span>
+                            <span>M Key</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(8, 2)">
+                            <span class="mcq-option-label">C)</span>
+                            <span>A Key</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(8, 3)">
+                            <span class="mcq-option-label">D)</span>
+                            <span>E Key</span>
+                        </div>
+                    </div>
+                    <button class="mcq-submit" onclick="checkAnswer(8, 1)">Check Answer</button>
+                    <div class="mcq-feedback" id="feedback8"></div>
+                </div>
+            </div>
+
+            <!-- MCQ 9 -->
+            <div class="slide">
+                <h1>Question 9 of 10</h1>
+                <h2>PROM</h2>
+                <div class="content">
+                    <div class="mcq-question">
+                        <strong>What does PROM stand for and what is its key characteristic?</strong>
+                    </div>
+                    <div class="mcq-options" id="mcq9">
+                        <div class="mcq-option" onclick="selectOption(9, 0)">
+                            <span class="mcq-option-label">A)</span>
+                            <span>Programmable ROM - can be programmed multiple times</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(9, 1)">
+                            <span class="mcq-option-label">B)</span>
+                            <span>Programmable ROM - can be programmed only once</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(9, 2)">
+                            <span class="mcq-option-label">C)</span>
+                            <span>Permanent ROM - cannot be programmed at all</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(9, 3)">
+                            <span class="mcq-option-label">D)</span>
+                            <span>Protected ROM - requires password to program</span>
+                        </div>
+                    </div>
+                    <button class="mcq-submit" onclick="checkAnswer(9, 1)">Check Answer</button>
+                    <div class="mcq-feedback" id="feedback9"></div>
+                </div>
+            </div>
+
+            <!-- MCQ 10 -->
+            <div class="slide">
+                <h1>Question 10 of 10</h1>
+                <h2>Cache Memory</h2>
+                <div class="content">
+                    <div class="mcq-question">
+                        <strong>Which cache level is the fastest and smallest?</strong>
+                    </div>
+                    <div class="mcq-options" id="mcq10">
+                        <div class="mcq-option" onclick="selectOption(10, 0)">
+                            <span class="mcq-option-label">A)</span>
+                            <span>L3 Cache</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(10, 1)">
+                            <span class="mcq-option-label">B)</span>
+                            <span>L2 Cache</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(10, 2)">
+                            <span class="mcq-option-label">C)</span>
+                            <span>L1 Cache</span>
+                        </div>
+                        <div class="mcq-option" onclick="selectOption(10, 3)">
+                            <span class="mcq-option-label">D)</span>
+                            <span>Main RAM</span>
+                        </div>
+                    </div>
+                    <button class="mcq-submit" onclick="checkAnswer(10, 2)">Check Answer</button>
+                    <div class="mcq-feedback" id="feedback10"></div>
+                </div>
+            </div>
+
+            <!-- Slide 26: Thank You -->
+            <div class="slide">
+                <div class="title-slide">
+                    <div class="icon">🎉</div>
+                    <h1>Tutorial Complete!</h1>
+                    <h2>Well Done!</h2>
+                    <div style="margin-top: 30px;">
+                        <p style="color: #718096; font-size: 1.1rem; margin: 10px 0;">You've completed Week 3 Tutorial</p>
+                        <p style="color: #718096; font-size: 1.1rem; margin: 10px 0;">Introduction to Storage</p>
+                    </div>
+                    <div style="margin-top: 40px; background: #f7fafc; padding: 30px; border-radius: 15px; max-width: 600px;">
+                        <p style="color: #2d3748; font-weight: 600; margin-bottom: 15px;">Topics Covered:</p>
+                        <p style="color: #4a5568; font-size: 0.95rem; line-height: 1.8;">
+                            Boot Process • Memory Types • ROM Variants<br>
+                            SRAM vs DRAM • Virtual Memory • M.2 Keys
+                        </p>
+                    </div>
+                    <p style="margin-top: 30px; color: #667eea; font-size: 1.2rem; font-weight: 600;">Ready for your next lecture! 💻</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation">
+            <button onclick="prevSlide()" id="prevBtn">← Previous</button>
+            <div style="text-align: center;">
+                <div class="slide-counter">
+                    Slide <span id="currentSlide">1</span> of <span id="totalSlides">15</span>
+                </div>
+                <div class="dots" id="dotsContainer"></div>
+            </div>
+            <button onclick="nextSlide()" id="nextBtn">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentSlideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (i === index) {
+                    slide.classList.add('active');
+                }
+            });
+
+            document.getElementById('currentSlide').textContent = index + 1;
+            document.getElementById('totalSlides').textContent = totalSlides;
+
+            // Update buttons
+            document.getElementById('prevBtn').disabled = index === 0;
+            document.getElementById('nextBtn').disabled = index === totalSlides - 1;
+
+            // Update dots
+            updateDots();
+        }
+
+        function nextSlide() {
+            if (currentSlideIndex < totalSlides - 1) {
+                currentSlideIndex++;
+                showSlide(currentSlideIndex);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                showSlide(currentSlideIndex);
+            }
+        }
+
+        function updateDots() {
+            const dotsContainer = document.getElementById('dotsContainer');
+            dotsContainer.innerHTML = '';
+            for (let i = 0; i < totalSlides; i++) {
+                const dot = document.createElement('div');
+                dot.className = 'dot' + (i === currentSlideIndex ? ' active' : '');
+                dot.onclick = () => {
+                    currentSlideIndex = i;
+                    showSlide(currentSlideIndex);
+                };
+                dotsContainer.appendChild(dot);
+            }
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') nextSlide();
+            else if (e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // MCQ Functions
+        const selectedAnswers = {};
+        const correctAnswers = {
+            1: 1, 2: 1, 3: 2, 4: 1, 5: 2,
+            6: 2, 7: 1, 8: 1, 9: 1, 10: 2
+        };
+        const feedbackMessages = {
+            1: {
+                correct: "Correct! POST (Power-On Self Test) is the second step where BIOS runs diagnostic checks on hardware.",
+                incorrect: "Incorrect. The correct answer is POST (Power-On Self Test), which runs diagnostic checks after power on."
+            },
+            2: {
+                correct: "Correct! RAM is volatile memory that loses all data when power is turned off.",
+                incorrect: "Incorrect. RAM is volatile memory that loses data when power is off, unlike ROM which is non-volatile."
+            },
+            3: {
+                correct: "Correct! EPROM (Erasable Programmable ROM) can be erased using ultraviolet light through its quartz window.",
+                incorrect: "Incorrect. EPROM is the ROM type that can be erased using UV light exposure for 10-20 minutes."
+            },
+            4: {
+                correct: "Correct! EEPROM can be erased electrically without UV light, making it much more convenient than EPROM.",
+                incorrect: "Incorrect. The main advantage is that EEPROM can be erased electrically, eliminating the need for UV light."
+            },
+            5: {
+                correct: "Correct! SRAM is faster than DRAM and is used in cache memory (L1, L2, L3).",
+                incorrect: "Incorrect. SRAM is faster, doesn't need refresh, and is used in cache memory."
+            },
+            6: {
+                correct: "Correct! DRAM uses 1 transistor and 1 capacitor per bit, making it simpler and cheaper than SRAM.",
+                incorrect: "Incorrect. DRAM uses 1 transistor and 1 capacitor per bit, while SRAM uses 6 transistors."
+            },
+            7: {
+                correct: "Correct! Virtual memory uses hard disk or SSD space as an extension of RAM when physical RAM is full.",
+                incorrect: "Incorrect. Virtual memory is a technique that uses disk space to extend RAM capacity."
+            },
+            8: {
+                correct: "Correct! M Key supports NVMe with PCIe x4 interface, offering speeds up to 32 GB/s.",
+                incorrect: "Incorrect. M Key is the fastest, supporting NVMe with PCIe x4 interface."
+            },
+            9: {
+                correct: "Correct! PROM (Programmable ROM) can be programmed only once after manufacturing using a PROM programmer.",
+                incorrect: "Incorrect. PROM stands for Programmable ROM and can only be programmed once (One-Time Programmable)."
+            },
+            10: {
+                correct: "Correct! L1 Cache is the fastest and smallest cache, typically 32-64 KB per core with 1-2 cycle access time.",
+                incorrect: "Incorrect. L1 Cache is the fastest and smallest, built directly into CPU cores."
+            }
+        };
+
+        function selectOption(questionNum, optionIndex) {
+            const mcqContainer = document.getElementById('mcq' + questionNum);
+            const options = mcqContainer.querySelectorAll('.mcq-option');
+            
+            // Remove previous selection
+            options.forEach(opt => opt.classList.remove('selected'));
+            
+            // Add selection to clicked option
+            options[optionIndex].classList.add('selected');
+            
+            // Store selected answer
+            selectedAnswers[questionNum] = optionIndex;
+        }
+
+        function checkAnswer(questionNum, correctIndex) {
+            const selectedIndex = selectedAnswers[questionNum];
+            
+            if (selectedIndex === undefined) {
+                alert('Please select an answer first!');
+                return;
+            }
+
+            const mcqContainer = document.getElementById('mcq' + questionNum);
+            const options = mcqContainer.querySelectorAll('.mcq-option');
+            const feedback = document.getElementById('feedback' + questionNum);
+            const submitBtn = event.target;
+
+            // Disable further selection
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+            });
+
+            // Show correct/incorrect styling
+            options[correctIndex].classList.add('correct');
+            if (selectedIndex !== correctIndex) {
+                options[selectedIndex].classList.add('incorrect');
+            }
+
+            // Show feedback
+            const isCorrect = selectedIndex === correctIndex;
+            feedback.className = 'mcq-feedback show ' + (isCorrect ? 'correct' : 'incorrect');
+            feedback.innerHTML = '<strong>' + (isCorrect ? '✓ Correct!' : '✗ Incorrect') + '</strong><br>' + 
+                                feedbackMessages[questionNum][isCorrect ? 'correct' : 'incorrect'];
+
+            // Disable submit button
+            submitBtn.disabled = true;
+        }
+
+        // Initialize
+        showSlide(0);
+    </script>
+<!-- Code injected by live-server -->
+<script>
+	// <![CDATA[  <-- For SVG support
+	if ('WebSocket' in window) {
+		(function () {
+			function refreshCSS() {
+				var sheets = [].slice.call(document.getElementsByTagName("link"));
+				var head = document.getElementsByTagName("head")[0];
+				for (var i = 0; i < sheets.length; ++i) {
+					var elem = sheets[i];
+					var parent = elem.parentElement || head;
+					parent.removeChild(elem);
+					var rel = elem.rel;
+					if (elem.href && typeof rel != "string" || rel.length == 0 || rel.toLowerCase() == "stylesheet") {
+						var url = elem.href.replace(/(&|\?)_cacheOverride=\d+/, '');
+						elem.href = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_cacheOverride=' + (new Date().valueOf());
+					}
+					parent.appendChild(elem);
+				}
+			}
+			var protocol = window.location.protocol === 'http:' ? 'ws://' : 'wss://';
+			var address = protocol + window.location.host + window.location.pathname + '/ws';
+			var socket = new WebSocket(address);
+			socket.onmessage = function (msg) {
+				if (msg.data == 'reload') window.location.reload();
+				else if (msg.data == 'refreshcss') refreshCSS();
+			};
+			if (sessionStorage && !sessionStorage.getItem('IsThisFirstTime_Log_From_LiveServer')) {
+				console.log('Live reload enabled.');
+				sessionStorage.setItem('IsThisFirstTime_Log_From_LiveServer', true);
+			}
+		})();
+	}
+	else {
+		console.error('Upgrade your browser. This Browser is NOT supported WebSocket for Live-Reloading.');
+	}
+	// ]]>
+</script>
+</body>
+</html>
